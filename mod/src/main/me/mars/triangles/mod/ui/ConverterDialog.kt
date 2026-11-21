@@ -12,6 +12,7 @@ import arc.math.Mathf
 import arc.math.geom.Point2
 import arc.scene.event.VisibilityEvent
 import arc.util.ArcRuntimeException
+import arc.util.Reflect
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import me.mars.maple.schema.compose.BoxScope
@@ -88,9 +89,8 @@ class ConverterDialog : BaseDialog(bundle("mod-name")) {
             Vars.schematics.all().select { it.name() == "!DEBUGMODE" }.map { Vars.schematics.remove(it) }
         }
         Vars.schematics.add(schem)
-        // TODO VERY HACKY WAY TO RELOAD SCHEMS
-        Vars.ui.schematics.hide()
-        Vars.ui.schematics.show()
+        val rebuildPane: Runnable = Reflect.get(Vars.ui.schematics, "rebuildPane")
+        rebuildPane.run()
         tasks.update { tasks -> tasks.filter { it.converterTask != taskData.converterTask } }
     }
 
