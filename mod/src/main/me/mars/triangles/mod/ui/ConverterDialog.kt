@@ -192,6 +192,10 @@ class ConverterDialog : BaseDialog(bundle("mod-name")) {
 
     // region Step 1: Image selection
     fun selectFile(path: Fi) {
+        if (path.extEquals("mp4")) {
+            Vars.ui.showErrorMessage(bundle("gif-warning"))
+            return
+        }
         Core.settings.put(pixmapCheck, true)
         Core.settings.forceSave()
         val pixmap = if (Core.settings.getBool(setting("java-loader"))) PixmapIO.readPNG(path) else Pixmap(path)
@@ -203,7 +207,7 @@ class ConverterDialog : BaseDialog(bundle("mod-name")) {
             it.copy(file = SelectedFile(path, path.nameWithoutExtension(), pixmap))
         }
 
-        if (path.extEquals("gif") || path.extEquals("webp")) {
+        if (path.extEquals("gif")) {
             Vars.ui.showInfo(bundle("gif-warning"))
         }
     }
@@ -215,7 +219,7 @@ class ConverterDialog : BaseDialog(bundle("mod-name")) {
     }
 
     fun showImagePicker() {
-        val extensions = if (Core.settings.getBool(setting("java-loader"))) arrayOf("png") else arrayOf("jpg", "jpeg", "png", "bmp", "psd", "hdr", "pic", "ppm", "pgm")
+        val extensions = if (Core.settings.getBool(setting("java-loader"))) arrayOf("png", "mp4") else arrayOf("jpg", "jpeg", "png", "bmp", "psd", "hdr", "pic", "ppm", "pgm", "gif", "mp4")
         FileChooser.open(*extensions).submit {
             try {
                 selectFile(it)
