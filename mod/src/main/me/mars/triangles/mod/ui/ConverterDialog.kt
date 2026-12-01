@@ -24,6 +24,7 @@ import me.mars.triangles.layout.TiledDisplayLayout
 import me.mars.triangles.layout.TiledGifLayout
 import me.mars.triangles.mod.PicToTri.bundle
 import me.mars.triangles.mod.PicToTri.pixmapCheck
+import me.mars.triangles.mod.ui.components.Button
 import me.mars.triangles.mod.ui.components.Sidebar
 import me.mars.triangles.mod.ui.components.StepDisplay
 import me.mars.triangles.mod.ui.form.*
@@ -34,6 +35,7 @@ import me.mars.triangles.utils.Prefs.debugMode
 import me.mars.triangles.utils.Prefs.setting
 import mindustry.Vars
 import mindustry.content.Blocks
+import mindustry.gen.Icon
 import mindustry.gen.Tex
 import mindustry.ui.FileChooser
 import mindustry.ui.dialogs.BaseDialog
@@ -83,7 +85,8 @@ class ConverterDialog : BaseDialog(bundle("mod-name")) {
             throw IllegalStateException("Task is not done")
         }
         val schem = task.converter.layout.build(task.result.get().chunks)
-        schem.labels.add(Core.bundle[setting("mod-name")])
+
+        if (Core.settings.getBool(setting("add-label"))) schem.labels.add(Core.bundle[setting("mod-name")])
         schem.tags.put("name", if (debugMode) "!DEBUGMODE" else taskData.name)
         if (debugMode) {
             Vars.schematics.all().select { it.name() == "!DEBUGMODE" }.map { Vars.schematics.remove(it) }
@@ -359,7 +362,7 @@ private fun BoxScope.Content(dialog: ConverterDialog) {
                     modifier = Modifier.fill()
                 )
             }
-            TextButton("@back", dialog::hide, modifier = Modifier.fill(fillY = false))
+            Button("@back", Icon.leftSmall, dialog::hide, modifier = Modifier.fill(fillY = false))
         }
 
         // Grid
@@ -395,7 +398,7 @@ private fun BoxScope.Content(dialog: ConverterDialog) {
                     FormStage.ConfigureConverter -> ConverterEditStep()
                 }
                 Box(modifier = Modifier.weight(1f)) {  } // TODO Add spacer element to maple
-                TextButton(bundle("next"), onClick = {
+                Button(bundle("next"), Icon.rightSmall, onClick = {
                     if (dialog.validateStep(state)) {
                         dialog.nextStep()
                     }
