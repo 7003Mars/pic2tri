@@ -50,6 +50,7 @@ public class PicToTri extends Mod {
 		Vars.ui.settings.addCategory(bundle("mod-name"), t -> {
 			t.checkPref(setting("debug-mode"), false, changed -> Prefs.debugMode = changed);
 			t.checkPref(setting("java-loader"), false, changed -> Prefs.javaPixmapLoader = changed);
+			t.checkPref(setting("add-label"), true);
 			t.getSettings().add(new HiddenSetting(setting("first-run")));
 			// Cache settings
 			t.checkPref(setting("cache.enabled"), true, changed -> Prefs.cacheEnabled = changed);
