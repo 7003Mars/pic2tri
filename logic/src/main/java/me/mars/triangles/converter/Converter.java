@@ -25,6 +25,7 @@ public abstract class Converter {
 
     public static class ConverterTask {
         public Converter converter;
+        private boolean cancelled = false;
         private int completedChunks = 0;
         private Seq<Seq<Shape>> chunks;
         private CompletableFuture<Seq<Seq<Shape>>> chunkFuture = new CompletableFuture<>();
@@ -55,6 +56,14 @@ public abstract class Converter {
 
         public int getTotalChunks() {
             return this.chunks.size;
+        }
+
+        public synchronized void cancel() {
+            this.cancelled = true;
+        }
+
+        public synchronized boolean isCancelled() {
+            return cancelled;
         }
     }
 

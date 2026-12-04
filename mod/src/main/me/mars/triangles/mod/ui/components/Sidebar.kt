@@ -51,7 +51,7 @@ fun ColumnScope.TaskView(
         val mod = Modifier.sizeIn(40f, 40f, 40f, 40f)
         Row {
             ImageButton(Icon.exportSmall, onExport, disabled = !complete, modifier = mod)
-            ImageButton(Icon.cancelSmall, onCancel, modifier = mod)
+            ImageButton(Icon.cancelSmall, onCancel, disabled = complete, modifier = mod)
             CheckBox("", !collapsed, { collapsed = !collapsed }, Styles2.collapseStyle, modifier = mod)
         }
         Collapser(collapsed) {

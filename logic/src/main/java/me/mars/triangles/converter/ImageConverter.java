@@ -85,7 +85,7 @@ public class ImageConverter extends Converter {
             int iy = (int) ((chunk.chunkY-procRange) * (layout.imageHeight/layout.imageBounds.height));
 //            Log.info("Start @, @, w@ h@", ix, iy, iw, ih);
             cropped.draw(resized, ix, iy, iw, ih, 0, 0, iw, ih);
-            ImageGenerationService.ImageGenerationTask genTask = ImageGenerationService.submitImage(options.get(i), cropped, null, 0, this);
+            ImageGenerationService.ImageGenerationTask genTask = ImageGenerationService.submitImage(options.get(i), cropped, null, 0, task::isCancelled);
             int finalI = i;
             genTask.output.thenAccept(out -> {
                 task.completeChunk(finalI, out.shapes());

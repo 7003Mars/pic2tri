@@ -98,8 +98,11 @@ class ConverterDialog : BaseDialog(bundle("mod-name")) {
     }
 
     fun cancelTask(task: TaskData) {
-        Vars.ui.showInfo("TODO")
-        // TODO
+        // TODO Bundle
+        Vars.ui.showConfirm("@confirm", "Cancel task?") {
+            task.converterTask.cancel()
+            tasks.update { tasks -> tasks.filter { it.converterTask != task.converterTask } }
+        }
     }
     // endregion
 

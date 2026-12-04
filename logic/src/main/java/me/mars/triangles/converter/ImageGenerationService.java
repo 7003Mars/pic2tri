@@ -1,6 +1,7 @@
 package me.mars.triangles.converter;
 
 import arc.files.Fi;
+import arc.func.Boolp;
 import arc.func.Prov;
 import arc.graphics.Pixmap;
 import arc.struct.Seq;
@@ -14,6 +15,7 @@ import me.mars.triangles.utils.PriorityExecutor;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
@@ -24,7 +26,7 @@ public class ImageGenerationService {
     public static final ExecutorService executor = PriorityExecutor.getExecutor(MAX_THREADS, "Image generator");
     private static final Seq<ComputedImageGenerationTask> activeTasks = new Seq<>();
 
-    public static ImageGenerationTask submitImage(Generator.GenOpts opts, Pixmap image, @Nullable Pixmap continuation, int priority, @Nullable Object owner) {
+    public static ImageGenerationTask submitImage(Generator.GenOpts opts, Pixmap image, @Nullable Pixmap continuation, int priority, @Nullable Boolp canceled) {
         byte[] imageHash = GeneratorCache.imageHash(image), continuationHash = GeneratorCache.imageHash(continuation);
         ImageGenerationTask cachedResult = GeneratorCache.getCache(opts, imageHash, continuationHash);
         if (cachedResult != null) {
@@ -36,18 +38,21 @@ public class ImageGenerationService {
         Prov<Pixmap> imageProv = saveTmpPixmap(image);
         @Nullable Prov<Pixmap> continuationProv = continuation != null ? saveTmpPixmap(continuation) : null;
         CompletableFuture<Generator.GenerationOutput> future = new CompletableFuture<>();
-        ComputedImageGenerationTask taskResult = new ComputedImageGenerationTask(future, generator, owner);
+        ComputedImageGenerationTask taskResult = new ComputedImageGenerationTask(future, generator);
         executor.submit(priorityCallable(priority, () -> {
             try {
+                if (canceled != null && canceled.get()) throw new CancellationException();
                 synchronized (activeTasks) {
                     activeTasks.add(taskResult);
                 }
                 Generator.GenerationOutput output = generator.start(imageProv.get(), continuationProv != null ? continuationProv.get() : null);
                 GeneratorCache.setCache(opts, imageHash, continuationHash, output);
                 future.complete(output);
-            } catch (Throwable t) {
-                Log.err("Exception while generating image:", t);
-                future.completeExceptionally(t);
+            } catch (CancellationException e) {
+                future.cancel(false/*arg doesn't matter*/);
+            } catch (Exception e) {
+                Log.err("Exception while generating image:", e);
+                future.completeExceptionally(e);
             } finally {
                 synchronized (activeTasks) {
                     activeTasks.remove(taskResult, true);
@@ -102,10 +107,9 @@ public class ImageGenerationService {
         private final Generator generator;
         public @Nullable Object owner;
 
-        public ComputedImageGenerationTask(CompletableFuture<Generator.GenerationOutput> output, Generator generator, @Nullable Object owner) {
+        public ComputedImageGenerationTask(CompletableFuture<Generator.GenerationOutput> output, Generator generator) {
             super(output);
             this.generator = generator;
-            this.owner = owner;
         }
 
 

@@ -104,7 +104,7 @@ public class GifConverter extends Converter {
             resized.draw(flipped, 0, 0, resized.width, resized.height, true);
             frame.dispose();
             flipped.dispose();
-            prevBest = processFrame(resized, prevBest, i);
+            prevBest = processFrame(task, resized, prevBest, i);
             int finalI = i + this.layout.chunks.size;
             prevBest.thenAccept(out -> {
                 task.completeChunk(finalI, out.shapes());
@@ -119,13 +119,13 @@ public class GifConverter extends Converter {
         return task;
     }
 
-    CompletableFuture<Generator.GenerationOutput> processFrame(Pixmap frame, CompletableFuture<Generator.GenerationOutput> prev, int frameNumber) {
+    CompletableFuture<Generator.GenerationOutput> processFrame(ConverterTask task, Pixmap frame, CompletableFuture<Generator.GenerationOutput> prev, int frameNumber) {
         CompletableFuture<Generator.GenerationOutput> continued = prev.thenCompose(prevOutput -> {
-            ImageGenerationService.ImageGenerationTask continuedRes = ImageGenerationService.submitImage(opts, frame, prevOutput.result(), 0, this);
+            ImageGenerationService.ImageGenerationTask continuedRes = ImageGenerationService.submitImage(opts, frame, prevOutput.result(), 0, task::isCancelled);
             return continuedRes.output;
         });
         if (useContinuationOnly.get(frameNumber)) return continued;
-        ImageGenerationService.ImageGenerationTask freshResult = ImageGenerationService.submitImage(opts, frame.copy(), null, frameNumber, this);
+        ImageGenerationService.ImageGenerationTask freshResult = ImageGenerationService.submitImage(opts, frame.copy(), null, frameNumber, task::isCancelled);
         CompletableFuture<Generator.GenerationOutput> fresh = freshResult.output;
         return fresh.thenCombine(continued, (freshOut, continuedOut) -> {
             if (freshOut.acc() > continuedOut.acc()) {
