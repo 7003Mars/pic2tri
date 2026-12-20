@@ -98,13 +98,8 @@ public class GifConverter extends Converter {
         });
         int i = 0;
         for (Fi file : this.files) {
-            Pixmap frame = PixmapUtils.loadPixmap(file);
-            Pixmap flipped = frame.flipY();
-            Pixmap resized = new Pixmap(this.layout.imageWidth, this.layout.imageHeight);
-            resized.draw(flipped, 0, 0, resized.width, resized.height, true);
-            frame.dispose();
-            flipped.dispose();
-            prevBest = processFrame(task, resized, prevBest, i);
+            Pixmap frame = PixmapUtils.loadPixmapFlipped(file, this.layout.imageWidth, this.layout.imageHeight);
+            prevBest = processFrame(task, frame, prevBest, i);
             int finalI = i + this.layout.chunks.size;
             prevBest.thenAccept(out -> {
                 task.completeChunk(finalI, out.shapes());

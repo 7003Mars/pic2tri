@@ -62,13 +62,7 @@ public class ImageConverter extends Converter {
 
     @Override
     public ConverterTask submit() {
-        // Resize and flip pixmap
-        Pixmap origin = PixmapUtils.loadPixmap(this.filePath);
-        Pixmap flipped = origin.flipY();
-        Pixmap resized = new Pixmap(this.layout.imageWidth, this.layout.imageHeight);
-        resized.draw(flipped, 0, 0, resized.width, resized.height, true);
-        origin.dispose();
-        flipped.dispose();
+        Pixmap resized = PixmapUtils.loadPixmapFlipped(this.filePath, this.layout.imageWidth, this.layout.imageHeight);
 
         Pixmap processed = new Pixmap(resized.width, resized.height);
         CompletableFuture<Pixmap> imageFuture = new CompletableFuture<>();
