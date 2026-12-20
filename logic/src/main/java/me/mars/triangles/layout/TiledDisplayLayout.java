@@ -10,16 +10,17 @@ import kotlin.Pair;
 import me.mars.triangles.shapes.Shape;
 import mindustry.content.Blocks;
 import mindustry.game.Schematic;
-import static arc.util.Tmp.v1;
-import static arc.util.Tmp.v2;
-import static me.mars.triangles.layout.CodeGenUtil.drawDelay;
-import static me.mars.triangles.layout.LogicDisplayLayout.*;
-
 import mindustry.logic.LExecutor;
 import mindustry.world.blocks.logic.LogicBlock;
 import mindustry.world.blocks.logic.TileableLogicDisplay;
 
 import java.util.Comparator;
+
+import static arc.util.Tmp.v1;
+import static arc.util.Tmp.v2;
+import static me.mars.triangles.layout.CodeGenUtil.drawDelay;
+import static me.mars.triangles.layout.LogicDisplayLayout.MAX_PROCS;
+import static me.mars.triangles.layout.LogicDisplayLayout.procRange;
 
 public class TiledDisplayLayout extends Layout<TiledDisplayLayout.ChunkData> {
     public static int DRAW_TRANSLATE_OFFSET = CodeBuilder.MAX_SAFE_COORDINATE/2;
@@ -268,6 +269,10 @@ public class TiledDisplayLayout extends Layout<TiledDisplayLayout.ChunkData> {
         schem.tiles.add(controllerBuilder.getStile());
         // Calculate the number of processors needed.
         Seq<String> workerCode = generateWorkerCode(shapes);
+        // Keep a queue of the last procRange processors in the inner ring so we use fewer links to get back to the controller.
+        // Not the most optimal since we could in theory approach the controller from both sides.
+        Queue<Point2> controllerLinks = new Queue<>(procRange);
+        controllerLinks.add(new Point2(controllerX, controllerY));
         for (int i = 0; i < workerCode.size; i++) {
             Point2 proc = this.workerPos.get(i);
             Point2 closestProc = closestProc(proc.x, proc.y);
@@ -275,7 +280,11 @@ public class TiledDisplayLayout extends Layout<TiledDisplayLayout.ChunkData> {
             // Innermost ring, we sequentially link each proc to the controller
             // Also consider the edge case where the closest processor is actually the switch block. If it is, we fallback to linking to the last linked processor
             if (proc.dst2(closestProc) == 0 || (closestProc.x == procRange && closestProc.y == procRange-1 && proc.dst2(closestProc) <= procRange*procRange)) {
-                procBuilder.addAbsoluteLink(controllerX, controllerY, "processor1");
+                procBuilder.addAbsoluteLink(controllerLinks.first().x, controllerLinks.first().y, "processor1");
+                if (controllerLinks.size >= procRange) {
+                    controllerLinks.removeFirst();
+                }
+                controllerLinks.add(new Point2(proc.x, proc.y));
             } else {
                 // Outer rings, we just link as far as possible into the inner rings
                 v1.set(closestProc.x, closestProc.y);
@@ -287,9 +296,6 @@ public class TiledDisplayLayout extends Layout<TiledDisplayLayout.ChunkData> {
                 procBuilder.addRelativeLink((int) v1.x, (int) v1.y, "processor1");
             }
             schem.tiles.add(procBuilder.getStile());
-            controllerX = proc.x;
-            controllerY = proc.y;
-
         }
         return schem;
     }
