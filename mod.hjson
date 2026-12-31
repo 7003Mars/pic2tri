@@ -11,7 +11,7 @@ author: "Mars#7003"
 main: "me.mars.triangles.PicToTri"
 
 #the mod description as seen in the mod dialog
-description: "Adds a dialog for turning images into schematics"
+description: "Convert images(and videos!) into mlog schematics. For mod usage, please check the github wiki"
 
 #the mod version
 version: REPLACEME
