@@ -3,16 +3,22 @@ package me.mars.triangles.mod.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import app.cash.redwood.Modifier
 import arc.Core
 import arc.files.Fi
 import arc.graphics.Pixmap
 import arc.graphics.PixmapIO
+import arc.graphics.Texture
+import arc.graphics.g2d.TextureRegion
 import arc.math.Mathf
 import arc.math.geom.Point2
 import arc.scene.event.VisibilityEvent
+import arc.scene.style.Drawable
+import arc.scene.style.TextureRegionDrawable
 import arc.util.ArcRuntimeException
 import arc.util.Reflect
+import arc.util.Scaling
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import me.mars.maple.schema.compose.BoxScope
@@ -348,6 +354,7 @@ private fun BoxScope.Content(dialog: ConverterDialog) {
 
     val history by dialog.history.collectAsState()
     val state: FormState by dialog.formState.collectAsState()
+    val preview: Drawable? = remember(state.file) { state.file?.pixmap?.let { TextureRegionDrawable(TextureRegion(Texture(it))) } }
 
     val coords by dialog.coords.collectAsState()
     val layoutTypes by dialog.layoutTypes.collectAsState()
@@ -375,12 +382,18 @@ private fun BoxScope.Content(dialog: ConverterDialog) {
                 onSelect = { dialog.coords.value = it },
                 modifier = Modifier.weight(1f).fill()
             )
+        } else if (preview != null) {
+            Column(modifier = Modifier.weight(1f).fill()) {
+                Image(preview, scaling = Scaling.bounded)
+                Label("${state.file!!.pixmap.width}x${state.file!!.pixmap.height} px")
+
+            }
         } else {
             Box(modifier = Modifier.weight(1f)) {}
         }
         // Form
-        ScrollPane(xScrollingDisabled = true, yScrollingDisabled = false, scrollbarsOnTop = true, modifier = Modifier.fill()) {
-            Column(background = Tex.pane, modifier = Modifier.fill().sizeIn(minWidth = 350f)) {
+        ScrollPane(xScrollingDisabled = true, yScrollingDisabled = false, scrollbarsOnTop = true, modifier = Modifier.fill().sizeIn(minWidth = 250f)) {
+            Column(background = Tex.pane, modifier = Modifier.fill()) {
                 StepDisplay(state.stage, history.last().stage, dialog::goToStage)
                 when (state.stage) {
                     FormStage.SelectFile -> ImageSelectionStep(state.file, dialog::showImagePicker, dialog::updateFileName)
