@@ -25,7 +25,7 @@ fun Sidebar(
         Bar(
             "$activeGenerators/${ImageGenerationService.MAX_THREADS}", Pal.bar,
             activeGenerators.toFloat()/ImageGenerationService.MAX_THREADS,
-            modifier = Modifier.sizeIn(minWidth = 150f, minHeight = 30f).fill(true, true)
+            modifier = Modifier.sizeIn(minWidth = 150f, minHeight = 30f).fill()
         )
         for (task in tasks) {
             TaskView(
