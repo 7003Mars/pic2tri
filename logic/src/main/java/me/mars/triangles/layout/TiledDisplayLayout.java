@@ -33,10 +33,17 @@ public class TiledDisplayLayout extends Layout<TiledDisplayLayout.ChunkData> {
             set controller @this
             set display display1
             sensor op display1 @operations
-            jump start equal op 0
+            jump check equal op 0
             sensor enabled switch1 @enabled
             jump start equal enabled 1
             end
+            check:
+            draw rotate 0 0 0 0 0 0
+            wait 0.07
+            drawflush display
+            wait 0
+            sensor b display @bufferSize
+            jump check notEqual b 0
             start:
             control enabled switch1 0 0 0 0
             draw reset 0 0 0 0 0 0

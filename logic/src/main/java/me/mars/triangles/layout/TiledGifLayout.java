@@ -4,7 +4,6 @@ import arc.math.Mathf;
 import arc.math.geom.Point2;
 import arc.struct.Seq;
 import arc.util.Log;
-import arc.util.Strings;
 import me.mars.triangles.shapes.Shape;
 import mindustry.logic.LExecutor;
 import mindustry.world.blocks.logic.TileableLogicDisplay;
@@ -26,11 +25,18 @@ public class TiledGifLayout extends TiledDisplayLayout {
                 """.split("\n");
         String[] repeat = """
                 sensor op display @operations
-                jump begin equal op 0
+                jump check equal op 0
                 """.split("\n");
         String[] watcherEnd = """
                 sensor enabled switch @enabled
                 jump 0 equal enabled 1
+                check:
+                draw rotate 0 0 0 0 0 0
+                wait 0.07
+                drawflush display
+                wait 0
+                sensor b display @bufferSize
+                jump check notEqual b 0
                 begin:
                 write 1 controller "reset"
                 read reset controller "reset"
