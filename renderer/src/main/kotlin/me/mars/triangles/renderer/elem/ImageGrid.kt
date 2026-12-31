@@ -25,13 +25,26 @@ import mindustry.world.blocks.logic.LogicDisplay
 import kotlin.math.abs
 
 class ImageGrid : Element() {
-    var layout: Layout<*> = LogicDisplayLayout(Blocks.logicDisplay as LogicDisplay, 1, 1)
+    companion object {
+        private val EMPTY_LAYOUT = LogicDisplayLayout(Blocks.logicDisplay as LogicDisplay, 1, 1)
+    }
+    var layout: Layout<*> = EMPTY_LAYOUT
+        set(value) {
+            if (field == EMPTY_LAYOUT) {
+                panX = -value.width.toFloat()
+                panY = -value.height.toFloat()
+            }
+            field = value
+            clampPos()
+        }
     var onSelect: (Point2) -> Unit = { }
 
     private var region: TextureRegion = TextureRegion(Texture(0, 0))
     var panX: Float = 0f
     var panY: Float = 0f
-    var zoom: Float = 3f
+    val minZoom: Float = 5f
+    val maxZoom: Float = 20f
+    var zoom: Float = 10f
 
     init {
         this.addListener(object : DragListener(KeyCode.mouseLeft) {
@@ -66,7 +79,7 @@ class ImageGrid : Element() {
             }
 
             override fun scrolled(event: InputEvent?, x: Float, y: Float, amountX: Float, amountY: Float): Boolean {
-                this@ImageGrid.zoom = Mathf.clamp(this@ImageGrid.zoom - amountY / 10f, 0.1f, 15f)
+                this@ImageGrid.zoom = Mathf.clamp(this@ImageGrid.zoom - amountY / 10f, minZoom, maxZoom)
                 this@ImageGrid.clampPos()
                 return true
             }
@@ -84,7 +97,7 @@ class ImageGrid : Element() {
             this.addListener(object : ElementGestureListener() {
                 var lastZoom: Float = 0f
                 override fun zoom(event: InputEvent?, initialDistance: Float, distance: Float) {
-                    this@ImageGrid.zoom = Mathf.clamp(distance / initialDistance * this.lastZoom, 0.1f, 15f)
+                    this@ImageGrid.zoom = Mathf.clamp(distance / initialDistance * this.lastZoom, minZoom, maxZoom)
                     this@ImageGrid.clampPos()
                 }
 
